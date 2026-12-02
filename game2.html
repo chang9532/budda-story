@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>目連救母小遊戲｜盂蘭盆備供與五毒因果挑戰</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 Google Fonts：思源宋體與思源黑體 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', '"Microsoft JhengHei"', 'sans-serif'],
+            serif: ['"Noto Serif TC"', 'serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* 禁止手機端雙擊放大與下拉重整干擾遊戲操作 */
+    html, body {
+      touch-action: manipulation;
+      overscroll-behavior: none;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeSlideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="bg-[#f5efe4] text-[#2c251d] font-sans min-h-screen flex flex-col justify-between items-center p-3 sm:p-5 relative overflow-x-hidden select-none">
+
+  <!-- 溫暖金色背景光暈 -->
+  <div class="fixed inset-0 pointer-events-none"
+       style="background: radial-gradient(circle at 50% 15%, rgba(245, 158, 11, 0.2), transparent 70%);">
+  </div>
+
+  <!-- 頂部導覽列（返回首頁 + 標題 + 音效開關） -->
+  <header class="relative z-20 w-full max-w-2xl flex items-center justify-between gap-2 bg-[#fffdf9]/90 backdrop-blur-md border border-[#d97706]/50 rounded-2xl px-3.5 py-2.5 shadow-sm mb-3">
+    <a href="index.html" 
+       class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#78350f] hover:text-[#d97706] bg-[#fef3c7]/80 hover:bg-[#fde68a] px-3 py-1.5 rounded-xl transition-colors">
+      <span>⬅</span>
+      <span>返回首頁</span>
+    </a>
+
+    <div class="text-center">
+      <h1 class="font-serif text-sm sm:text-lg font-bold text-[#451a03] tracking-wide">
+        🪷 盂蘭盆備供大挑戰
+      </h1>
+    </div>
+
+    <button id="sound-toggle-btn" onclick="toggleSound()" 
+            class="inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-[#78350f] hover:text-[#d97706] bg-[#f3ead8] px-3 py-1.5 rounded-xl transition-colors cursor-pointer">
+      <span id="sound-icon">🔊</span>
+      <span class="hidden sm:inline" id="sound-label">音效開啟</span>
+    </button>
+  </header>
+
+  <!-- 遊戲主舞台容器 -->
+  <main class="relative z-10 w-full max-w-2xl flex-1 flex flex-col bg-[#fffdf9]/95 border-2 border-[#d97706]/60 rounded-2xl shadow-[0_18px_45px_rgba(120,85,40,0.14)] overflow-hidden">
+    
+    <!-- 遊戲即時狀態列 (HUD) -->
+    <div class="flex items-center justify-between px-4 py-2.5 bg-[#faf4e6] border-b border-[#e6d5b8] text-xs sm:text-sm font-bold">
+      <div class="flex items-center gap-2">
+        <span class="text-[#78350f]">功德值：</span>
+        <span id="hud-score" class="text-base sm:text-lg text-[#b45309] font-serif">0</span>
+        <span class="text-[#786c5e] font-normal">/ 200</span>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <span class="text-[#78350f]">清淨心：</span>
+        <span id="hud-lives" class="text-base sm:text-lg tracking-widest">🪷🪷🪷</span>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <span class="text-[#78350f]">剩餘時間：</span>
+        <span id="hud-time" class="text-base sm:text-lg text-[#92400e] font-serif">45s</span>
+      </div>
+    </div>
+
+    <!-- 畫布區域（自適應高度） -->
+    <div id="canvas-wrapper" class="relative w-full flex-1 min-h-[340px] sm:min-h-[400px] bg-gradient-to-b from-[#fffbeb] via-[#fef9c3]/50 to-[#fde68a]/40">
+      <canvas id="gameCanvas"></canvas>
+
+      <!-- 覆蓋層 1：遊戲開始說明畫面 -->
+      <div id="start-overlay" class="absolute inset-0 bg-[#fffdf9]/95 backdrop-blur-sm flex flex-col justify-center items-center p-4 sm:p-5 text-center animate-fade-in overflow-y-auto">
+        <div class="text-4xl sm:text-5xl mb-2">🥣</div>
+        <h2 class="font-serif text-lg sm:text-2xl font-bold text-[#451a03] mb-1.5">
+          承接十方供品・遠離五毒三惡道
+        </h2>
+        <p class="text-xs sm:text-sm text-[#5c4f42] max-w-md leading-relaxed mb-3">
+          左右移動下方的<strong>「盂蘭盆金缽」</strong>，接住清淨供品累積 <strong class="text-[#b45309]">200 分功德</strong>，並小心躲開佛經所說的<strong>「貪、瞋、癡、慢、疑」</strong>五毒業障！
+        </p>
+
+        <!-- 道具圖例說明 -->
+        <div class="grid grid-cols-2 gap-2 text-left bg-[#faf4e6] border border-[#e2cfa8] rounded-xl p-3 mb-4 text-xs w-full max-w-md">
+          <div class="flex items-center gap-2">
+            <span class="text-lg">🍲🍑🕯️</span>
+            <span class="text-[#3f352c]">百味五果香燭 <strong>+15分</strong></span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-lg">🪷</span>
+            <span class="text-[#b45309] font-bold">金色蓮花 +30分</span>
+          </div>
+          <div class="col-span-2 flex items-center justify-between pt-1.5 border-t border-[#e2cfa8]/60">
+            <div class="flex items-center gap-1.5">
+              <span class="text-base">🔥⚔️🌫️🪨❄️</span>
+              <span class="text-[#dc2626] font-bold">五毒業障（貪瞋癡慢疑）扣1🪷</span>
+            </div>
+            <button type="button" onclick="openLoreModal()" class="text-[#92400e] underline hover:text-[#d97706] font-bold cursor-pointer shrink-0 ml-1">
+              📜 因果圖鑑
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap justify-center gap-3">
+          <button type="button" onclick="startGame()" 
+                  class="bg-gradient-to-r from-[#d97706] to-[#f59e0b] hover:from-[#b45309] hover:to-[#d97706] text-white font-bold text-base sm:text-lg px-7 py-3 rounded-full shadow-lg transition-all transform hover:scale-105 active:scale-95 cursor-pointer">
+            🙏 開始備供挑戰
+          </button>
+          <button type="button" onclick="openLoreModal()" 
+                  class="bg-white hover:bg-[#fef3c7] text-[#78350f] border border-[#d97706]/60 font-bold text-sm sm:text-base px-5 py-3 rounded-full shadow-sm transition-all cursor-pointer active:scale-95">
+            📜 五毒與地獄圖鑑
+          </button>
+        </div>
+        <p class="text-[11px] text-[#786c5e] mt-3">
+          電腦可使用滑鼠移動或鍵盤 ← → 方向鍵｜手機可直接左右滑動
+        </p>
+      </div>
+
+      <!-- 覆蓋層 2：遊戲結束結算畫面 -->
+      <div id="gameover-overlay" class="hidden absolute inset-0 bg-[#fffdf9]/95 backdrop-blur-sm flex flex-col justify-center items-center p-5 text-center animate-fade-in overflow-y-auto">
+        <div id="result-emoji" class="text-4xl sm:text-5xl mb-2">🎉</div>
+        <h2 id="result-title" class="font-serif text-lg sm:text-2xl font-bold text-[#451a03] mb-1.5">
+          功德圓滿！
+        </h2>
+        <p id="result-desc" class="text-xs sm:text-sm text-[#5c4f42] max-w-md leading-relaxed mb-3">
+          你成功備齊了豐盛的盂蘭盆供品，仰仗十方眾僧威德，母親順利脫離苦海！
+        </p>
+
+        <!-- 經典因果開示框（失敗時顯示對應罪業與三惡道/地獄解說） -->
+        <div id="karma-lesson-box" class="hidden w-full max-w-md bg-[#fee2e2]/80 border border-[#f87171] rounded-xl p-3 mb-3 text-left text-xs text-[#7f1d1d] leading-relaxed">
+        </div>
+
+        <div class="bg-[#fef3c7] border border-[#f59e0b]/60 rounded-2xl px-6 py-2.5 mb-4">
+          <div class="text-xs text-[#92400e] font-bold">最終累積功德分數</div>
+          <div id="final-score" class="font-serif text-2xl sm:text-3xl font-bold text-[#b45309]">210 分</div>
+        </div>
+
+        <div class="flex flex-wrap justify-center gap-3 w-full max-w-sm">
+          <button type="button" onclick="startGame()" 
+                  class="flex-1 bg-gradient-to-r from-[#d97706] to-[#f59e0b] hover:from-[#b45309] hover:to-[#d97706] text-white font-bold text-sm sm:text-base py-2.5 px-4 rounded-xl shadow-md transition-all cursor-pointer active:scale-95">
+            ↺ 再玩一次
+          </button>
+          <a href="index.html" 
+             class="flex-1 bg-white hover:bg-[#faf5eb] text-[#78350f] border border-[#d97706]/60 font-bold text-sm sm:text-base py-2.5 px-4 rounded-xl shadow-sm transition-all text-center active:scale-95">
+            🏠 回到首頁
+          </a>
+        </div>
+      </div>
+
+      <!-- 覆蓋層 3：佛家經典「五毒罪業與三惡道・地獄圖鑑」彈窗 -->
+      <div id="lore-modal" class="hidden absolute inset-0 bg-[#fffdf9]/98 backdrop-blur-md flex flex-col p-4 sm:p-5 text-left z-30 animate-fade-in">
+        <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-[#e2cfa8]">
+          <h3 class="font-serif text-base sm:text-lg font-bold text-[#78350f]">
+            📜 佛經因果：五毒心念與三惡道・地獄果報
+          </h3>
+          <button type="button" onclick="closeLoreModal()" class="text-xs bg-[#fef3c7] hover:bg-[#fde68a] text-[#78350f] border border-[#f59e0b] px-3 py-1 rounded-full font-bold cursor-pointer">
+            ✕ 關閉
+          </button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto space-y-2 pr-1 text-xs sm:text-[13px] leading-relaxed">
+          <div class="bg-[#fff5f5] border border-[#fecaca] rounded-lg p-2.5">
+            <div class="font-bold text-[#991b1b]">🔥 貪心（慳貪吝嗇） ➔ 墮「餓鬼道」與「焦熱地獄」</div>
+            <p class="text-[#5c4f42] mt-0.5">《佛說盂蘭盆經》中目連母親因慳貪不捨，墮入餓鬼道，咽喉細如針孔、食物化為炭火，受飢渴焚燒之苦。</p>
+          </div>
+
+          <div class="bg-[#fff5f5] border border-[#fecaca] rounded-lg p-2.5">
+            <div class="font-bold text-[#991b1b]">⚔️ 瞋心（暴怒怨恨） ➔ 墮「刀山劍樹地獄」與「阿鼻地獄」</div>
+            <p class="text-[#5c4f42] mt-0.5">《地藏菩薩本願經》與《法華經》記載，瞋恚心重、傷害眾生者，感召刀山劍樹、猛火焚身等劇烈地獄苦報。</p>
+          </div>
+
+          <div class="bg-[#f8fafc] border border-[#cbd5e1] rounded-lg p-2.5">
+            <div class="font-bold text-[#334155]">🌫️ 癡心（無明愚癡） ➔ 墮「畜生道」</div>
+            <p class="text-[#5c4f42] mt-0.5">《十善業道經》指出，愚癡邪見、不辨善惡因果者，心識昏昧，死後多墮入畜生道，受弱肉強食與勞役之苦。</p>
+          </div>
+
+          <div class="bg-[#fffbeb] border border-[#fde68a] rounded-lg p-2.5">
+            <div class="font-bold text-[#92400e]">🪨 慢心（傲慢輕視） ➔ 墮「鐵床銅柱地獄」</div>
+            <p class="text-[#5c4f42] mt-0.5">《正法念處經》記載，貢高我慢、輕慢師長與三寶者，心如頑石堅硬，感召鐵床與熾熱銅柱灼身之苦。</p>
+          </div>
+
+          <div class="bg-[#f0f9ff] border border-[#bae6fd] rounded-lg p-2.5">
+            <div class="font-bold text-[#075985]">❄️ 疑心（懷疑正法） ➔ 墮「八寒冰地獄」</div>
+            <p class="text-[#5c4f42] mt-0.5">《大智度論》說明，疑心生暗鬼、不信因果善法者，心如寒冰封閉，感召八寒地獄（如紅蓮華寒冰地獄）凍裂之苦。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 手機觸控輔助按鈕列（位於畫布下方） -->
+    <div class="grid grid-cols-2 gap-3 p-3 bg-[#faf4e6] border-t border-[#e6d5b8] sm:hidden">
+      <button type="button" id="btn-left" 
+              class="bg-white active:bg-[#fde68a] border border-[#d97706]/50 text-[#78350f] font-bold py-3 rounded-xl shadow-xs text-lg active:scale-95 transition-transform">
+        ◀ 向左移動
+      </button>
+      <button type="button" id="btn-right" 
+              class="bg-white active:bg-[#fde68a] border border-[#d97706]/50 text-[#78350f] font-bold py-3 rounded-xl shadow-xs text-lg active:scale-95 transition-transform">
+        向右移動 ▶
+      </button>
+    </div>
+  </main>
+
+  <footer class="relative z-10 text-center text-[11px] sm:text-xs text-[#786c5e] mt-2.5">
+    《佛說盂蘭盆經》互動學習遊戲・敬孝報恩・遠離五毒
+  </footer>
+
+  <script>
+    // ==========================================
+    // 1. Web Audio API 即時合成音效系統
+    // ==========================================
+    let audioCtx = null;
+    let isSoundEnabled = true;
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function toggleSound() {
+      isSoundEnabled = !isSoundEnabled;
+      document.getElementById('sound-icon').textContent = isSoundEnabled ? '🔊' : '🔇';
+      document.getElementById('sound-label').textContent = isSoundEnabled ? '音效開啟' : '音效靜音';
+    }
+
+    function playGameSound(type) {
+      if (!isSoundEnabled) return;
+      try {
+        initAudio();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        if (type === 'collect') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, now); // C5
+          osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.14); // G5
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.16);
+        } else if (type === 'bonus') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(587.33, now); // D5
+          osc.frequency.setValueAtTime(880.00, now + 0.08); // A5
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        } else if (type === 'hit') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(160, now);
+          osc.frequency.linearRampToValueAtTime(75, now + 0.28);
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.3);
+        } else if (type === 'win') {
+          [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = 'sine';
+            o.frequency.setValueAtTime(freq, now + idx * 0.1);
+            g.gain.setValueAtTime(0.07, now + idx * 0.1);
+            g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.1 + 0.35);
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.start(now + idx * 0.1);
+            o.stop(now + idx * 0.1 + 0.35);
+          });
+        }
+      } catch (e) {
+        // 忽略瀏覽器音訊自動播放限制
+      }
+    }
+
+    // ==========================================
+    // 2. 遊戲核心變數與自適應畫布設定
+    // ==========================================
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const wrapper = document.getElementById('canvas-wrapper');
+
+    let canvasWidth = 600;
+    let canvasHeight = 400;
+
+    // 遊戲狀態
+    let isPlaying = false;
+    let score = 0;
+    const TARGET_SCORE = 200;
+    let lives = 3;
+    let timeLeft = 45;
+    let lastTime = 0;
+    let spawnTimer = 0;
+    let timerInterval = null;
+    let animationId = null;
+    let lastHazardHit = null; // 記錄最後一次碰到的罪業類型，用於結算開示
+
+    // 玩家（盂蘭盆金缽）
+    const player = {
+      x: 300,
+      y: 350,
+      width: 96,
+      height: 36,
+      speed: 480,
+      moveLeft: false,
+      moveRight: false
+    };
+
+    // 掉落物與飄字特效陣列
+    let fallingItems = [];
+    let floatingTexts = [];
+
+    // 掉落物種類定義（包含清淨供品與佛經「貪、瞋、癡、慢、疑」五毒業障）
+    const ITEM_TYPES = [
+      // 清淨供品
+      { emoji: '🍲', label: '百味飲食', points: 15, type: 'good', weight: 26 },
+      { emoji: '🍑', label: '五果珍饈', points: 15, type: 'good', weight: 26 },
+      { emoji: '🕯️', label: '香油光明', points: 15, type: 'good', weight: 22 },
+      { emoji: '🪷', label: '金色蓮花', points: 30, type: 'bonus', weight: 14 },
+
+      // 五毒業障（對應三惡道與不同地獄）
+      {
+        emoji: '🔥',
+        sinName: '貪心炭火',
+        realm: '墮「餓鬼道」',
+        lesson: '【貪心 ➔ 餓鬼道】生前慳貪不捨，感召咽喉細如針孔、食化炭火之報（即目連母親所墮之境）。',
+        points: 0,
+        type: 'bad',
+        weight: 8
+      },
+      {
+        emoji: '⚔️',
+        sinName: '瞋心刀山',
+        realm: '墮「刀山地獄」',
+        lesson: '【瞋心 ➔ 刀山地獄】暴怒怨恨、傷人害物，心如利刃，感召刀山劍樹、猛火焚身之苦報。',
+        points: 0,
+        type: 'bad',
+        weight: 7
+      },
+      {
+        emoji: '🌫️',
+        sinName: '癡心迷霧',
+        realm: '墮「畜生道」',
+        lesson: '【癡心 ➔ 畜生道】無明愚癡、不辨善惡因果，心識昏暗，感召墮入畜生道受勞役之苦。',
+        points: 0,
+        type: 'bad',
+        weight: 7
+      },
+      {
+        emoji: '🪨',
+        sinName: '慢心巨石',
+        realm: '墮「鐵床地獄」',
+        lesson: '【慢心 ➔ 鐵床銅柱地獄】貢高我慢、輕視三寶與師長，心如頑石，感召鐵床銅柱灼身之報。',
+        points: 0,
+        type: 'bad',
+        weight: 6
+      },
+      {
+        emoji: '❄️',
+        sinName: '疑心寒冰',
+        realm: '墮「八寒冰地獄」',
+        lesson: '【疑心 ➔ 寒冰地獄】懷疑正法、不信因果善行，心如寒冰封閉，感召八寒地獄凍裂之苦。',
+        points: 0,
+        type: 'bad',
+        weight: 6
+      }
+    ];
+
+    // 圖鑑彈窗控制
+    function openLoreModal() {
+      document.getElementById('lore-modal').classList.remove('hidden');
+    }
+
+    function closeLoreModal() {
+      document.getElementById('lore-modal').classList.add('hidden');
+    }
+
+    // 自適應調整畫布大小
+    function resizeCanvas() {
+      const rect = wrapper.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvasWidth = rect.width;
+      canvasHeight = rect.height;
+
+      canvas.width = canvasWidth * dpr;
+      canvas.height = canvasHeight * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      player.width = Math.min(104, canvasWidth * 0.22);
+      player.y = canvasHeight - 44;
+      player.x = Math.max(player.width / 2, Math.min(canvasWidth - player.width / 2, player.x));
+
+      if (!isPlaying) {
+        drawScene();
+      }
+    }
+
+    // ==========================================
+    // 3. 遊戲流程控制（開始、計時、結束）
+    // ==========================================
+    function startGame() {
+      initAudio();
+      resizeCanvas();
+
+      // 重置數值
+      score = 0;
+      lives = 3;
+      timeLeft = 45;
+      fallingItems = [];
+      floatingTexts = [];
+      spawnTimer = 0;
+      lastHazardHit = null;
+      isPlaying = true;
+
+      player.width = Math.min(104, canvasWidth * 0.22);
+      player.x = canvasWidth / 2;
+      player.y = canvasHeight - 44;
+
+      updateHUD();
+
+      // 隱藏覆蓋層
+      document.getElementById('start-overlay').classList.add('hidden');
+      document.getElementById('gameover-overlay').classList.add('hidden');
+      document.getElementById('lore-modal').classList.add('hidden');
+
+      // 啟動倒數計時器
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (!isPlaying) return;
+        timeLeft--;
+        updateHUD();
+        if (timeLeft <= 0) {
+          endGame(score >= TARGET_SCORE);
+        }
+      }, 1000);
+
+      // 啟動遊戲主迴圈
+      lastTime = performance.now();
+      if (animationId) cancelAnimationFrame(animationId);
+      animationId = requestAnimationFrame(gameLoop);
+    }
+
+    function updateHUD() {
+      document.getElementById('hud-score').textContent = score;
+      document.getElementById('hud-time').textContent = `${timeLeft}s`;
+      const hearts = '🪷'.repeat(Math.max(0, lives)) + '🖤'.repeat(Math.max(0, 3 - lives));
+      document.getElementById('hud-lives').textContent = hearts;
+    }
+
+    function spawnItem() {
+      const totalWeight = ITEM_TYPES.reduce((sum, item) => sum + item.weight, 0);
+      let rand = Math.random() * totalWeight;
+      let selected = ITEM_TYPES[0];
+
+      for (const item of ITEM_TYPES) {
+        if (rand < item.weight) {
+          selected = item;
+          break;
+        }
+        rand -= item.weight;
+      }
+
+      const margin = 32;
+      const baseSpeed = 165 + (45 - timeLeft) * 3.2 + Math.random() * 65;
+
+      fallingItems.push({
+        x: margin + Math.random() * (canvasWidth - margin * 2),
+        y: -25,
+        radius: 20,
+        speed: baseSpeed,
+        emoji: selected.emoji,
+        points: selected.points,
+        type: selected.type,
+        sinName: selected.sinName || '',
+        realm: selected.realm || '',
+        lesson: selected.lesson || ''
+      });
+    }
+
+    function addFloatingText(x, y, text, color) {
+      floatingTexts.push({
+        x,
+        y,
+        text,
+        color,
+        alpha: 1,
+        vy: -55
+      });
+    }
+
+    function endGame(isWin) {
+      isPlaying = false;
+      clearInterval(timerInterval);
+      cancelAnimationFrame(animationId);
+
+      const overlay = document.getElementById('gameover-overlay');
+      const emojiEl = document.getElementById('result-emoji');
+      const titleEl = document.getElementById('result-title');
+      const descEl = document.getElementById('result-desc');
+      const lessonBoxEl = document.getElementById('karma-lesson-box');
+      const finalScoreEl = document.getElementById('final-score');
+
+      finalScoreEl.textContent = `${score} 分`;
+      lessonBoxEl.classList.add('hidden');
+
+      if (isWin || score >= TARGET_SCORE) {
+        playGameSound('win');
+        emojiEl.textContent = '🪷✨';
+        titleEl.textContent = '無量功德・備供圓滿！';
+        titleEl.className = 'font-serif text-lg sm:text-2xl font-bold text-[#166534] mb-1.5';
+        descEl.textContent = '太棒了！你成功遠離貪瞋癡慢疑五毒業障，備齊豐盛盂蘭盆供品，母親已脫離苦海往生善道！';
+      } else if (lives <= 0) {
+        emojiEl.textContent = lastHazardHit ? lastHazardHit.emoji : '🔥';
+        titleEl.textContent = lastHazardHit ? `${lastHazardHit.sinName}・${lastHazardHit.realm}` : '五毒業障熾盛・金缽受損';
+        titleEl.className = 'font-serif text-lg sm:text-2xl font-bold text-[#991b1b] mb-1.5';
+        descEl.textContent = '金缽被五毒業障擊破了！在佛法中，不同的心念罪業會感召不同的三惡道與地獄果報：';
+        if (lastHazardHit && lastHazardHit.lesson) {
+          lessonBoxEl.innerHTML = `<strong>📖 佛經因果開示：</strong><br>${lastHazardHit.lesson}`;
+          lessonBoxEl.classList.remove('hidden');
+        }
+      } else {
+        emojiEl.textContent = '⏳';
+        titleEl.textContent = '時間已到・功德尚差一步';
+        titleEl.className = 'font-serif text-lg sm:text-2xl font-bold text-[#92400e] mb-1.5';
+        descEl.textContent = `你累積了 ${score} 分功德，距離圓滿目標（${TARGET_SCORE} 分）還差一點點，再挑戰一次就能順利救度母親囉！`;
+      }
+
+      overlay.classList.remove('hidden');
+    }
+
+    // ==========================================
+    // 4. 遊戲主物理更新與繪圖迴圈
+    // ==========================================
+    function gameLoop(timestamp) {
+      if (!isPlaying) return;
+
+      const dt = Math.min((timestamp - lastTime) / 1000, 0.05);
+      lastTime = timestamp;
+
+      update(dt);
+      drawScene();
+
+      animationId = requestAnimationFrame(gameLoop);
+    }
+
+    function update(dt) {
+      // 鍵盤 / 按鈕左右移動
+      if (player.moveLeft) player.x -= player.speed * dt;
+      if (player.moveRight) player.x += player.speed * dt;
+      player.x = Math.max(player.width / 2, Math.min(canvasWidth - player.width / 2, player.x));
+
+      // 生成掉落物
+      spawnTimer += dt;
+      const spawnInterval = Math.max(0.42, 0.85 - (45 - timeLeft) * 0.009);
+      if (spawnTimer >= spawnInterval) {
+        spawnTimer = 0;
+        spawnItem();
+      }
+
+      // 更新掉落物位置與碰撞偵測
+      for (let i = fallingItems.length - 1; i >= 0; i--) {
+        const item = fallingItems[i];
+        item.y += item.speed * dt;
+
+        // 碰撞判定（盂蘭盆口徑範圍）
+        const hitX = Math.abs(item.x - player.x) < (player.width * 0.52 + item.radius * 0.6);
+        const hitY = Math.abs(item.y - player.y) < (player.height * 0.55 + item.radius * 0.6);
+
+        if (hitX && hitY) {
+          if (item.type === 'good') {
+            score += item.points;
+            playGameSound('collect');
+            addFloatingText(item.x, player.y - 25, `+${item.points}`, '#b45309');
+          } else if (item.type === 'bonus') {
+            score += item.points;
+            playGameSound('bonus');
+            addFloatingText(item.x, player.y - 25, `功德 +${item.points}!`, '#15803d');
+          } else if (item.type === 'bad') {
+            lives--;
+            lastHazardHit = item;
+            playGameSound('hit');
+            addFloatingText(item.x, player.y - 25, `${item.sinName} ➔ ${item.realm} (-1🪷)`, '#dc2626');
+          }
+
+          fallingItems.splice(i, 1);
+          updateHUD();
+
+          // 檢查勝負條件
+          if (lives <= 0) {
+            endGame(false);
+            return;
+          }
+          if (score >= TARGET_SCORE) {
+            endGame(true);
+            return;
+          }
+          continue;
+        }
+
+        // 超出畫面底部移除
+        if (item.y > canvasHeight + 40) {
+          fallingItems.splice(i, 1);
+        }
+      }
+
+      // 更新飄字特效
+      for (let i = floatingTexts.length - 1; i >= 0; i--) {
+        const ft = floatingTexts[i];
+        ft.y += ft.vy * dt;
+        ft.alpha -= dt * 1.1;
+        if (ft.alpha <= 0) {
+          floatingTexts.splice(i, 1);
+        }
+      }
+    }
+
+    function drawScene() {
+      ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+
+      // 繪製背景淡雅祥雲光圈裝飾
+      ctx.save();
+      ctx.strokeStyle = 'rgba(217, 119, 6, 0.12)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(canvasWidth / 2, canvasHeight * 0.35, Math.min(canvasWidth, canvasHeight) * 0.32, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      // 繪製掉落物
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (const item of fallingItems) {
+        // 為金色蓮花加上柔和光暈
+        if (item.type === 'bonus') {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(item.x, item.y, 24, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(251, 191, 36, 0.32)';
+          ctx.fill();
+          ctx.restore();
+        } else if (item.type === 'bad') {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(item.x, item.y, 22, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(239, 68, 68, 0.18)';
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 繪製 Emoji 圖示
+        ctx.font = '28px "Noto Sans TC", sans-serif';
+        ctx.fillText(item.emoji, item.x, item.y);
+
+        // 若為五毒業障，在下方加上精簡標籤方便辨識（如：貪心、瞋心、癡心、慢心、疑心）
+        if (item.type === 'bad' && item.sinName) {
+          ctx.font = 'bold 10px "Noto Sans TC", sans-serif';
+          ctx.fillStyle = '#991b1b';
+          ctx.fillText(item.sinName.slice(0, 2), item.x, item.y + 22);
+        }
+      }
+
+      // 繪製玩家「盂蘭盆金缽」
+      drawGoldenBowl(player.x, player.y, player.width, player.height);
+
+      // 繪製得分/扣血飄字特效
+      for (const ft of floatingTexts) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, ft.alpha);
+        ctx.font = 'bold 15px "Noto Sans TC", sans-serif';
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.restore();
+      }
+    }
+
+    // 繪製精緻的「盂蘭盆金缽」向量造型
+    function drawGoldenBowl(cx, cy, w, h) {
+      ctx.save();
+
+      // 缽身漸層
+      const grad = ctx.createLinearGradient(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2);
+      grad.addColorStop(0, '#fbbf24');
+      grad.addColorStop(0.5, '#d97706');
+      grad.addColorStop(1, '#92400e');
+
+      // 繪製半圓弧形金缽主體
+      ctx.beginPath();
+      ctx.moveTo(cx - w / 2, cy - h * 0.25);
+      ctx.bezierCurveTo(
+        cx - w * 0.45, cy + h * 0.85,
+        cx + w * 0.45, cy + h * 0.85,
+        cx + w / 2, cy - h * 0.25
+      );
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#78350f';
+      ctx.stroke();
+
+      // 缽口金色光澤邊緣
+      ctx.beginPath();
+      ctx.ellipse(cx, cy - h * 0.25, w / 2, 6, 0, 0, Math.PI * 2);
+      ctx.fillStyle = '#fef3c7';
+      ctx.fill();
+      ctx.strokeStyle = '#b45309';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // 缽身中央文字「盂蘭盆」
+      ctx.fillStyle = '#fffbeb';
+      ctx.font = 'bold 11px "Noto Serif TC", serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('盂蘭盆', cx, cy + h * 0.25);
+
+      ctx.restore();
+    }
+
+    // ==========================================
+    // 5. 鍵盤、滑鼠與手機觸控事件監聽
+    // ==========================================
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') player.moveLeft = true;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') player.moveRight = true;
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') player.moveLeft = false;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') player.moveRight = false;
+    });
+
+    // 滑鼠直接跟隨移動
+    canvas.addEventListener('mousemove', (e) => {
+      if (!isPlaying) return;
+      const rect = canvas.getBoundingClientRect();
+      const mouseX = e.clientX - rect.left;
+      player.x = Math.max(player.width / 2, Math.min(canvasWidth - player.width / 2, mouseX));
+    });
+
+    // 手機觸控滑動跟隨移動
+    canvas.addEventListener('touchmove', (e) => {
+      if (!isPlaying) return;
+      e.preventDefault();
+      const rect = canvas.getBoundingClientRect();
+      const touchX = e.touches[0].clientX - rect.left;
+      player.x = Math.max(player.width / 2, Math.min(canvasWidth - player.width / 2, touchX));
+    }, { passive: false });
+
+    canvas.addEventListener('touchstart', (e) => {
+      if (!isPlaying) return;
+      const rect = canvas.getBoundingClientRect();
+      const touchX = e.touches[0].clientX - rect.left;
+      player.x = Math.max(player.width / 2, Math.min(canvasWidth - player.width / 2, touchX));
+    }, { passive: true });
+
+    // 手機底部左右按鈕按住移動
+    const btnLeft = document.getElementById('btn-left');
+    const btnRight = document.getElementById('btn-right');
+
+    if (btnLeft && btnRight) {
+      btnLeft.addEventListener('touchstart', (e) => { e.preventDefault(); player.moveLeft = true; });
+      btnLeft.addEventListener('touchend', () => { player.moveLeft = false; });
+      btnLeft.addEventListener('mousedown', () => { player.moveLeft = true; });
+      btnLeft.addEventListener('mouseup', () => { player.moveLeft = false; });
+
+      btnRight.addEventListener('touchstart', (e) => { e.preventDefault(); player.moveRight = true; });
+      btnRight.addEventListener('touchend', () => { player.moveRight = false; });
+      btnRight.addEventListener('mousedown', () => { player.moveRight = true; });
+      btnRight.addEventListener('mouseup', () => { player.moveRight = false; });
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    window.onload = function () {
+      resizeCanvas();
+    };
+  </script>
+</body>
+</html>
