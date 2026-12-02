@@ -25,7 +25,6 @@
   </script>
 
   <style>
-    /* 卡片與元素的進場淡入上浮動畫 */
     @keyframes fadeSlideUp {
       from {
         opacity: 0;
@@ -40,7 +39,6 @@
       animation: fadeSlideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
-    /* 蓮花圖示柔和呼吸浮動效果 */
     @keyframes gentleFloat {
       0%, 100% { transform: translateY(0px); }
       50% { transform: translateY(-6px); }
@@ -78,6 +76,68 @@
         透過動畫故事、互動劇情抉擇與趣味挑戰遊戲，一起探索目連尊者救母的動人歷程與盂蘭盆節的深遠意義。
       </p>
     </header>
+
+    <!-- 影片與網頁段落結合區塊 -->
+    <section id="video-section" aria-label="故事影片與段落導覽" class="mb-8 bg-[#fffbeb]/80 border border-[#f59e0b]/40 rounded-2xl p-4 sm:p-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+        <div>
+          <span class="inline-block text-xs font-bold text-[#92400e] bg-[#fde68a]/80 px-2.5 py-0.5 rounded-full mb-1">
+            精選動畫・段落同步導覽
+          </span>
+          <h2 class="font-serif text-lg sm:text-xl font-bold text-[#451a03]">
+            目連救母故事影片
+          </h2>
+        </div>
+        <a href="https://www.youtube.com/watch?v=xA7rhLPlCrE" target="_blank" rel="noopener noreferrer"
+           class="text-xs sm:text-sm font-bold text-[#b45309] hover:text-[#78350f] underline underline-offset-4">
+          於 YouTube 開啟 ↗
+        </a>
+      </div>
+
+      <!-- 16:9 響應式 YouTube 播放器 -->
+      <div class="relative w-full aspect-video rounded-xl overflow-hidden bg-[#141210] shadow-md mb-4 border border-[#d97706]/30">
+        <iframe
+          id="storyPlayer"
+          class="w-full h-full"
+          src="https://www.youtube.com/embed/xA7rhLPlCrE?rel=0"
+          title="目連救母故事 數位媒體作業115 11 5"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen>
+        </iframe>
+      </div>
+
+      <!-- 結合網頁段落：點擊可讓影片跳轉至對應秒數 -->
+      <div>
+        <div class="text-xs sm:text-sm font-bold text-[#451a03] mb-2">
+          點擊下方故事段落，影片將跳轉至對應時間點：
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button type="button" onclick="jumpToVideo(0)"
+                  class="text-left bg-[#fffdf9] hover:bg-[#fef3c7] border border-[#f59e0b]/50 rounded-xl px-3.5 py-2.5 transition cursor-pointer">
+            <span class="block text-xs font-bold text-[#b45309]">00:00｜修行得道與家庭背景</span>
+            <span class="text-xs text-[#5c4f42]">目連成神通第一，母親生前貪吝辱僧</span>
+          </button>
+
+          <button type="button" onclick="jumpToVideo(32)"
+                  class="text-left bg-[#fffdf9] hover:bg-[#fef3c7] border border-[#f59e0b]/50 rounded-xl px-3.5 py-2.5 transition cursor-pointer">
+            <span class="block text-xs font-bold text-[#b45309]">00:32｜天眼尋母與餓鬼道</span>
+            <span class="text-xs text-[#5c4f42]">天宮未見母親，於餓鬼道見爭奪髒水</span>
+          </button>
+
+          <button type="button" onclick="jumpToVideo(64)"
+                  class="text-left bg-[#fffdf9] hover:bg-[#fef3c7] border border-[#f59e0b]/50 rounded-xl px-3.5 py-2.5 transition cursor-pointer">
+            <span class="block text-xs font-bold text-[#b45309]">01:04｜送飯化火與業力難違</span>
+            <span class="text-xs text-[#5c4f42]">白米飯化為炭火，體悟神通敵不過業力</span>
+          </button>
+
+          <button type="button" onclick="jumpToVideo(105)"
+                  class="text-left bg-[#fffdf9] hover:bg-[#fef3c7] border border-[#f59e0b]/50 rounded-xl px-3.5 py-2.5 transition cursor-pointer">
+            <span class="block text-xs font-bold text-[#b45309]">01:45｜向佛陀求法與盂蘭盆供</span>
+            <span class="text-xs text-[#5c4f42]">七月十五供養十方僧眾，凝聚善意救母</span>
+          </button>
+        </div>
+      </div>
+    </section>
 
     <!-- 三大功能入口按鈕區塊 -->
     <section aria-label="主要功能選單" class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 mb-8">
@@ -159,6 +219,14 @@
     </footer>
 
   </main>
+
+  <script>
+    function jumpToVideo(seconds) {
+      const iframe = document.getElementById('storyPlayer');
+      iframe.src = `https://www.youtube.com/embed/xA7rhLPlCrE?start=${seconds}&autoplay=1&rel=0`;
+      iframe.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  </script>
 
 </body>
 </html>
