@@ -3,230 +3,122 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>目連救母｜數位故事與互動學習網</title>
-  <!-- 載入 Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- 載入 Google Fonts：思源宋體與思源黑體 -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
-  
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Noto Sans TC"', '"Microsoft JhengHei"', 'sans-serif'],
-            serif: ['"Noto Serif TC"', 'serif'],
-          }
-        }
-      }
-    }
-  </script>
-
+  <title>目連救母｜數位媒體專題網站</title>
   <style>
-    @keyframes fadeSlideUp {
-      from {
-        opacity: 0;
-        transform: translateY(16px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-    .animate-fade-in {
-      animation: fadeSlideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
 
-    @keyframes gentleFloat {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-6px); }
+    body {
+      font-family: "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background-color: #faf7f2;
+      color: #333;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
     }
-    .float-slow {
-      animation: gentleFloat 4s ease-in-out infinite;
+
+    .container {
+      max-width: 850px;
+      width: 100%;
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      color: #4a2c11;
+      margin-bottom: 10px;
+    }
+
+    p.subtitle {
+      color: #666;
+      margin-bottom: 36px;
+      font-size: 1.05rem;
+    }
+
+    /* 三個按鈕排版 */
+    .btn-group {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .card-btn {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background-color: #ffffff;
+      border: 2px solid #e0d3c1;
+      border-radius: 16px;
+      padding: 32px 20px;
+      text-decoration: none;
+      color: #3a230e;
+      font-weight: bold;
+      transition: all 0.25s ease;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      cursor: pointer;
+    }
+
+    .card-btn:hover {
+      transform: translateY(-5px);
+      border-color: #b87a3d;
+      background-color: #fffaf2;
+      box-shadow: 0 8px 20px rgba(184, 122, 61, 0.15);
+    }
+
+    .icon {
+      font-size: 2.5rem;
+      margin-bottom: 12px;
+    }
+
+    .btn-title {
+      font-size: 1.35rem;
+      margin-bottom: 6px;
+    }
+
+    .btn-sub {
+      font-size: 0.9rem;
+      color: #888;
+      font-weight: normal;
     }
   </style>
 </head>
-<body class="bg-[#f5efe4] text-[#2c251d] font-sans min-h-screen flex flex-col justify-center items-center p-4 sm:p-6 relative overflow-x-hidden selection:bg-[#d97706] selection:text-white">
+<body>
 
-  <!-- 溫暖金色背景光暈 -->
-  <div class="fixed inset-0 pointer-events-none"
-       style="background: radial-gradient(circle at 50% 15%, rgba(245, 158, 11, 0.22), transparent 70%);">
+  <div class="container">
+    <h1>目連救母故事專題</h1>
+    <p class="subtitle">請點擊下方按鈕開始體驗故事影片與互動內容</p>
+
+    <div class="btn-group">
+      <!-- 第一個按鈕：YouTube 影片 -->
+      <a href="https://youtu.be/xA7rhLPlCrE" target="_blank" rel="noopener noreferrer" class="card-btn">
+        <span class="icon">🎬</span>
+        <span class="btn-title">YouTube 影片</span>
+        <span class="btn-sub">觀看《目連救母》故事動畫</span>
+      </a>
+
+      <!-- 第二個按鈕：互動網頁 (game1.html) -->
+      <a href="game1.html" class="card-btn">
+        <span class="icon">📖</span>
+        <span class="btn-title">互動網頁</span>
+        <span class="btn-sub">進入故事互動體驗</span>
+      </a>
+
+      <!-- 第三個按鈕：小遊戲 (game2.html) -->
+      <a href="game2.html" class="card-btn">
+        <span class="icon">🎮</span>
+        <span class="btn-title">小遊戲</span>
+        <span class="btn-sub">挑戰趣味故事問答</span>
+      </a>
+    </div>
   </div>
-
-  <!-- 主首頁容器（宣紙白古典風格） -->
-  <main class="relative z-10 max-w-3xl w-full bg-[#fffdf9]/95 backdrop-blur-md border-2 border-[#d97706]/60 rounded-3xl p-6 sm:p-10 shadow-[0_20px_50px_rgba(120,85,40,0.14)] animate-fade-in">
-    
-    <!-- 頂部主視覺與標題區 -->
-    <header class="text-center mb-8 sm:mb-10">
-      <div class="inline-flex items-center justify-center w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-b from-[#fef3c7] to-[#fde68a] border border-[#f59e0b]/60 shadow-inner mb-4 float-slow">
-        <span class="text-3xl sm:text-4xl">🪷</span>
-      </div>
-      
-      <div class="text-xs sm:text-sm font-bold text-[#b45309] tracking-widest uppercase mb-2">
-        佛說盂蘭盆經・數位互動學習專題
-      </div>
-      
-      <h1 class="font-serif text-2xl sm:text-4xl font-bold text-[#451a03] tracking-wide mb-3">
-        目連救母：因果與報恩之旅
-      </h1>
-      
-      <p class="text-sm sm:text-base text-[#5c4f42] max-w-xl mx-auto leading-relaxed">
-        透過動畫故事、互動劇情抉擇與趣味挑戰遊戲，一起探索目連尊者救母的動人歷程與盂蘭盆節的深遠意義。
-      </p>
-    </header>
-
-    <!-- 影片與網頁段落結合區塊 -->
-    <section id="video-section" aria-label="故事影片與段落導覽" class="mb-8 bg-[#fffbeb]/80 border border-[#f59e0b]/40 rounded-2xl p-4 sm:p-6">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
-        <div>
-          <span class="inline-block text-xs font-bold text-[#92400e] bg-[#fde68a]/80 px-2.5 py-0.5 rounded-full mb-1">
-            精選動畫・段落同步導覽
-          </span>
-          <h2 class="font-serif text-lg sm:text-xl font-bold text-[#451a03]">
-            目連救母故事影片
-          </h2>
-        </div>
-        <a href="https://www.youtube.com/watch?v=xA7rhLPlCrE" target="_blank" rel="noopener noreferrer"
-           class="text-xs sm:text-sm font-bold text-[#b45309] hover:text-[#78350f] underline underline-offset-4">
-          於 YouTube 開啟 ↗
-        </a>
-      </div>
-
-      <!-- 16:9 響應式 YouTube 播放器 -->
-      <div class="relative w-full aspect-video rounded-xl overflow-hidden bg-[#141210] shadow-md mb-4 border border-[#d97706]/30">
-        <iframe
-          id="storyPlayer"
-          class="w-full h-full"
-          src="https://www.youtube.com/embed/xA7rhLPlCrE?rel=0"
-          title="目連救母故事 數位媒體作業115 11 5"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-          allowfullscreen>
-        </iframe>
-      </div>
-
-      <!-- 結合網頁段落：點擊可讓影片跳轉至對應秒數 -->
-      <div>
-        <div class="text-xs sm:text-sm font-bold text-[#451a03] mb-2">
-          點擊下方故事段落，影片將跳轉至對應時間點：
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <button type="button" onclick="jumpToVideo(0)"
-                  class="text-left bg-[#fffdf9] hover:bg-[#fef3c7] border border-[#f59e0b]/50 rounded-xl px-3.5 py-2.5 transition cursor-pointer">
-            <span class="block text-xs font-bold text-[#b45309]">00:00｜修行得道與家庭背景</span>
-            <span class="text-xs text-[#5c4f42]">目連成神通第一，母親生前貪吝辱僧</span>
-          </button>
-
-          <button type="button" onclick="jumpToVideo(32)"
-                  class="text-left bg-[#fffdf9] hover:bg-[#fef3c7] border border-[#f59e0b]/50 rounded-xl px-3.5 py-2.5 transition cursor-pointer">
-            <span class="block text-xs font-bold text-[#b45309]">00:32｜天眼尋母與餓鬼道</span>
-            <span class="text-xs text-[#5c4f42]">天宮未見母親，於餓鬼道見爭奪髒水</span>
-          </button>
-
-          <button type="button" onclick="jumpToVideo(64)"
-                  class="text-left bg-[#fffdf9] hover:bg-[#fef3c7] border border-[#f59e0b]/50 rounded-xl px-3.5 py-2.5 transition cursor-pointer">
-            <span class="block text-xs font-bold text-[#b45309]">01:04｜送飯化火與業力難違</span>
-            <span class="text-xs text-[#5c4f42]">白米飯化為炭火，體悟神通敵不過業力</span>
-          </button>
-
-          <button type="button" onclick="jumpToVideo(105)"
-                  class="text-left bg-[#fffdf9] hover:bg-[#fef3c7] border border-[#f59e0b]/50 rounded-xl px-3.5 py-2.5 transition cursor-pointer">
-            <span class="block text-xs font-bold text-[#b45309]">01:45｜向佛陀求法與盂蘭盆供</span>
-            <span class="text-xs text-[#5c4f42]">七月十五供養十方僧眾，凝聚善意救母</span>
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- 三大功能入口按鈕區塊 -->
-    <section aria-label="主要功能選單" class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 mb-8">
-      
-      <!-- 按鈕一：播放 YouTube 影片 (story.html) -->
-      <a href="story.html" 
-         class="group relative flex flex-col justify-between bg-gradient-to-b from-[#fffbeb] to-[#fef3c7]/70 hover:from-[#fef3c7] hover:to-[#fde68a]/80 border-2 border-[#f59e0b]/60 hover:border-[#d97706] rounded-2xl p-5 sm:p-6 shadow-sm hover:shadow-lg transition-all duration-300 hover:-translate-y-1 active:scale-[0.98] cursor-pointer">
-        <div>
-          <div class="w-12 h-12 rounded-xl bg-[#d97706] text-white flex items-center justify-center text-2xl mb-4 shadow-sm group-hover:scale-110 transition-transform">
-            🎬
-          </div>
-          <span class="inline-block text-xs font-bold text-[#92400e] bg-[#fde68a]/80 px-2.5 py-0.5 rounded-full mb-2">
-            第一步｜影音導覽
-          </span>
-          <h2 class="font-serif text-lg sm:text-xl font-bold text-[#451a03] mb-2">
-            觀賞故事影片
-          </h2>
-          <p class="text-xs sm:text-sm text-[#6b5c4c] leading-relaxed mb-4">
-            觀看精選 YouTube 動畫影片，快速了解目連尊者孝親救母的完整故事背景。
-          </p>
-        </div>
-        <div class="flex items-center justify-between pt-3 border-t border-[#f59e0b]/30 text-sm font-bold text-[#b45309] group-hover:text-[#78350f]">
-          <span>前往觀賞</span>
-          <span class="group-hover:translate-x-1 transition-transform">➔</span>
-        </div>
-      </a>
-
-      <!-- 按鈕二：進入互動網頁 (game1.html) -->
-      <a href="game1.html" 
-         class="group relative flex flex-col justify-between bg-gradient-to-b from-[#fffbeb] to-[#fef3c7]/70 hover:from-[#fef3c7] hover:to-[#fde68a]/80 border-2 border-[#f59e0b]/60 hover:border-[#d97706] rounded-2xl p-5 sm:p-6 shadow-sm hover:shadow-lg transition-all duration-300 hover:-translate-y-1 active:scale-[0.98] cursor-pointer">
-        <div>
-          <div class="w-12 h-12 rounded-xl bg-[#b45309] text-white flex items-center justify-center text-2xl mb-4 shadow-sm group-hover:scale-110 transition-transform">
-            📖
-          </div>
-          <span class="inline-block text-xs font-bold text-[#92400e] bg-[#fde68a]/80 px-2.5 py-0.5 rounded-full mb-2">
-            第二步｜劇情體驗
-          </span>
-          <h2 class="font-serif text-lg sm:text-xl font-bold text-[#451a03] mb-2">
-            互動繪本故事
-          </h2>
-          <p class="text-xs sm:text-sm text-[#6b5c4c] leading-relaxed mb-4">
-            親自做出關鍵抉擇，體驗因果輪迴與七月十五日設盆供養十方大眾的儀式。
-          </p>
-        </div>
-        <div class="flex items-center justify-between pt-3 border-t border-[#f59e0b]/30 text-sm font-bold text-[#b45309] group-hover:text-[#78350f]">
-          <span>進入故事</span>
-          <span class="group-hover:translate-x-1 transition-transform">➔</span>
-        </div>
-      </a>
-
-      <!-- 按鈕三：開啟網頁小遊戲 (game2.html) -->
-      <a href="game2.html" 
-         class="group relative flex flex-col justify-between bg-gradient-to-b from-[#fffbeb] to-[#fef3c7]/70 hover:from-[#fef3c7] hover:to-[#fde68a]/80 border-2 border-[#f59e0b]/60 hover:border-[#d97706] rounded-2xl p-5 sm:p-6 shadow-sm hover:shadow-lg transition-all duration-300 hover:-translate-y-1 active:scale-[0.98] cursor-pointer">
-        <div>
-          <div class="w-12 h-12 rounded-xl bg-[#92400e] text-white flex items-center justify-center text-2xl mb-4 shadow-sm group-hover:scale-110 transition-transform">
-            🎮
-          </div>
-          <span class="inline-block text-xs font-bold text-[#92400e] bg-[#fde68a]/80 px-2.5 py-0.5 rounded-full mb-2">
-            第三步｜趣味挑戰
-          </span>
-          <h2 class="font-serif text-lg sm:text-xl font-bold text-[#451a03] mb-2">
-            開啟網頁小遊戲
-          </h2>
-          <p class="text-xs sm:text-sm text-[#6b5c4c] leading-relaxed mb-4">
-            透過輕鬆有趣的互動小遊戲，考驗你對故事細節與報恩精神的理解！
-          </p>
-        </div>
-        <div class="flex items-center justify-between pt-3 border-t border-[#f59e0b]/30 text-sm font-bold text-[#b45309] group-hover:text-[#78350f]">
-          <span>開始遊玩</span>
-          <span class="group-hover:translate-x-1 transition-transform">➔</span>
-        </div>
-      </a>
-
-    </section>
-
-    <!-- 底部檔案架構提示與頁尾 -->
-    <footer class="text-center pt-5 border-t border-[#e8dec8] text-xs sm:text-sm text-[#786c5e]">
-      <p>請點擊上方任一卡片進入對應單元（建議依序體驗：觀賞影片 ➔ 互動故事 ➔ 挑戰小遊戲）</p>
-    </footer>
-
-  </main>
-
-  <script>
-    function jumpToVideo(seconds) {
-      const iframe = document.getElementById('storyPlayer');
-      iframe.src = `https://www.youtube.com/embed/xA7rhLPlCrE?start=${seconds}&autoplay=1&rel=0`;
-      iframe.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-  </script>
 
 </body>
 </html>
